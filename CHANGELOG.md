@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (28 december 2026)
+
+- Meer ruimte tussen de afbeeldingen.
+
 ## 1.1.0 (28 december 2026)
 
 - Bestanden en Afbeeldingen zijn aparte vakken.
