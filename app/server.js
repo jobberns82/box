@@ -7,7 +7,7 @@ const { send, readJson, fout } = require('./web');
 const maakAuth = require('./auth');
 const maakStore = require('./store');
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const PORT = parseInt(process.env.BOX_PORT, 10) || 8080;
 const DATA = process.env.BOX_DATA || '/data';
 const DOSSIERS = process.env.BOX_DOSSIERS || '/dossiers';

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (28 december 2026)
+
+- Nieuw logo: amberkleurige kubus.
+- Bij het aanmaken van het account vul je het wachtwoord twee keer in.
+- Poort in de compose is nu 5650.
+
 ## 1.0.0 (28 december 2026)
 
 - Eerste versie.

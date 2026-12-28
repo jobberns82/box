@@ -22,6 +22,7 @@ async function login() {
   catch (e) { root.replaceChildren(h("div", { class: "login" }, e.message)); setTimeout(start, 3000); return; }
   const user = h("input", { name: "user", placeholder: "Gebruikersnaam", autocomplete: "username", autocapitalize: "off", required: true });
   const pass = h("input", { name: "password", type: "password", placeholder: st.setup ? "Wachtwoord (minimaal 8 tekens)" : "Wachtwoord", autocomplete: st.setup ? "new-password" : "current-password", required: true });
+  const nogmaals = st.setup ? h("input", { name: "password2", type: "password", placeholder: "Herhaal wachtwoord", autocomplete: "new-password", required: true }) : null;
   const code = h("input", { name: "code", placeholder: "Code uit je authenticator-app", autocomplete: "one-time-code", inputmode: "numeric", hidden: true });
   const vink = h("input", { type: "checkbox" });
   const onthoud = h("label", { class: "check small", hidden: true }, vink, "Dit apparaat 30 dagen onthouden");
@@ -29,6 +30,7 @@ async function login() {
   const submit = async (event) => {
     event.preventDefault();
     fout.textContent = "";
+    if (nogmaals && nogmaals.value !== pass.value) { fout.textContent = "De wachtwoorden zijn niet gelijk."; nogmaals.select(); return; }
     try { await api("POST", st.setup ? "/api/setup" : "/api/login", { user: user.value, pass: pass.value, code: code.value, onthoud: vink.checked }); start(); }
     catch (e) {
       if (e.data?.need2fa) { const eerste = code.hidden; code.hidden = false; onthoud.hidden = false; code.focus(); code.select(); if (eerste && !code.value) return; }
@@ -40,7 +42,7 @@ async function login() {
     h("form", { class: "glass", onsubmit: submit },
       h("div", { class: "brand" }, h("img", { src: "logo.svg", alt: "" }), "Box"),
       st.setup ? h("div", { class: "small soft" }, "Maak je account aan.") : null,
-      user, pass, code, onthoud, fout, h("button", { class: "btn primary", type: "submit" }, st.setup ? "Account maken" : "Inloggen"), passkey),
+      user, pass, nogmaals, code, onthoud, fout, h("button", { class: "btn primary", type: "submit" }, st.setup ? "Account maken" : "Inloggen"), passkey),
     h("div", { class: "under" }, h("span", { class: "small soft" }, `v${st.version}`), themeSwitch())));
   user.focus();
 }
