@@ -1,4 +1,4 @@
-// Een dossier: vier vakken (2x2). Klik je ergens op, dan vult dat vak het hele scherm.
+// Een dossier: vijf vakken (notities hoog links, daarnaast 2x2). Klik je ergens op, dan vult dat vak het hele scherm.
 import { h, icon, api, iconButton, toast, attempt, formDialog, confirmDialog, menu, meer, kopieer, bytes, datum, vraagstring } from "./core.js";
 import { notitiePagina } from "./notitie.js";
 import { bestandPagina, bron, download } from "./bestand.js";
@@ -69,25 +69,25 @@ export async function dossierPagina(page, ctx) {
   const nieuwTekstbestand = () => formDialog("Nieuw tekstbestand", [{ name: "naam", label: "Bestandsnaam", placeholder: "bijv. instellingen.yaml", cap: false }], "Maken",
     async (v) => { const r = await api("POST", "/api/tekst", { c, d, naam: v.naam }); ga("f", r.naam); });
   const bestandKnoppen = () => [
-    iconButton("camera", "Foto maken", () => kies({ accept: "image/*", capture: "environment" })),
-    iconButton("plus", "Toevoegen", (e) => menu(e.currentTarget, [["upload", "Bestanden of foto's kiezen", () => kies({ multiple: true })], ["file", "Nieuw tekstbestand", nieuwTekstbestand]])),
+    iconButton("plus", "Bestand toevoegen", (e) => menu(e.currentTarget, [["upload", "Bestanden kiezen", () => kies({ multiple: true })], ["file", "Nieuw tekstbestand", nieuwTekstbestand]])),
   ];
-  const bestandInhoud = () => {
-    const fotos = data.bestanden.filter((b) => b.soort === "afbeelding");
-    const rest = data.bestanden.filter((b) => b.soort !== "afbeelding");
-    return [
-      fotos.length ? h("div", { class: "fotos" }, fotos.map((b) => h("button", { type: "button", title: b.pad, onclick: () => ga("f", b.pad), oncontextmenu: (e) => { e.preventDefault(); menu(e.currentTarget, bestandMenuItems(b, opnieuw), { x: e.clientX, y: e.clientY }); } },
-        h("img", { src: bron(c, d, b.pad), alt: b.pad, loading: "lazy" })))) : null,
-      rest.map((b) => h("div", { class: "regel" }, icon("file"),
-        h("button", { type: "button", class: "grow cut open", title: b.pad, onclick: () => ga("f", b.pad) }, b.pad),
-        h("span", { class: "small soft" }, bytes(b.grootte)), meer(bestandMenuItems(b, opnieuw)))),
-    ];
-  };
+  const fotoKnoppen = () => [
+    iconButton("camera", "Foto maken", () => kies({ accept: "image/*", capture: "environment" })),
+    iconButton("plus", "Afbeeldingen toevoegen", () => kies({ accept: "image/*", multiple: true })),
+  ];
+  const fotos = data.bestanden.filter((b) => b.soort === "afbeelding");
+  const rest = data.bestanden.filter((b) => b.soort !== "afbeelding");
+  const bestandRijen = () => rest.map((b) => h("div", { class: "regel" }, icon("file"),
+    h("button", { type: "button", class: "grow cut open", title: b.pad, onclick: () => ga("f", b.pad) }, b.pad),
+    h("span", { class: "small soft" }, bytes(b.grootte)), meer(bestandMenuItems(b, opnieuw))));
+  const fotoTegels = () => h("div", { class: "fotos" }, fotos.map((b) => h("button", { type: "button", title: b.pad, onclick: () => ga("f", b.pad), oncontextmenu: (e) => { e.preventDefault(); menu(e.currentTarget, bestandMenuItems(b, opnieuw), { x: e.clientX, y: e.clientY }); } },
+    h("img", { src: bron(c, d, b.pad), alt: b.pad, loading: "lazy" }))));
 
-  // ---------- de vier vakken ----------
+  // ---------- de vakken ----------
   const VAKKEN = {
     notities: { titel: "Notities", n: data.notities.length, knoppen: () => [iconButton("plus", "Nieuwe notitie", nieuweNotitie)], inhoud: () => data.notities.map(notitieRij), leeg: "Nog geen notities." },
-    bestanden: { titel: "Bestanden en foto's", n: data.bestanden.length, knoppen: bestandKnoppen, inhoud: bestandInhoud, leeg: "Sleep bestanden hierheen of gebruik de plus." },
+    bestanden: { titel: "Bestanden", n: rest.length, knoppen: bestandKnoppen, inhoud: bestandRijen, leeg: "Sleep bestanden hierheen of gebruik de plus." },
+    afbeeldingen: { titel: "Afbeeldingen", n: fotos.length, knoppen: fotoKnoppen, inhoud: fotoTegels, leeg: "Sleep afbeeldingen hierheen of gebruik de plus." },
     gegevens: { titel: "Gegevens", n: data.gegevens.length, knoppen: () => [iconButton("plus", "Nieuw gegeven", () => gegevenDialoog())], inhoud: gegevensRijen, leeg: "Nog geen gegevens." },
     links: { titel: "Links", n: data.links.length, knoppen: () => [iconButton("plus", "Nieuwe link", () => linkDialoog())], inhoud: linkRijen, leeg: "Nog geen links." },
   };
@@ -99,7 +99,7 @@ export async function dossierPagina(page, ctx) {
         h("h2", { class: "grow" }, groot ? v.titel : h("button", { type: "button", class: "vaktitel", title: "Groot tonen", onclick: () => ga(id) }, v.titel, icon("chevron")), h("span", { class: "soft small aantal" }, v.n || "")),
         v.knoppen()),
       h("div", { class: "inhoud" }, v.n ? v.inhoud() : h("p", { class: "soft leeg" }, v.leeg)));
-    if (id === "bestanden") {
+    if (id === "bestanden" || id === "afbeeldingen") {
       el.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); el.classList.add("sleep"); } });
       el.addEventListener("dragleave", (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove("sleep"); });
       el.addEventListener("drop", (e) => { e.preventDefault(); el.classList.remove("sleep"); ctx.upload([...e.dataTransfer.files]); });

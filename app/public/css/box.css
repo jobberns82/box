@@ -2,7 +2,7 @@
 .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
 .side { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 12px 8px; border-radius: 0; border-width: 0 1px 0 0; display: flex; flex-direction: column; gap: 2px; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; padding: 4px 8px 10px; }
-.brand img { width: 34px; height: 34px; }
+.brand img { width: 26px; height: 26px; }
 .side .burger { display: none; }
 .side .items { display: flex; flex-direction: column; gap: 2px; min-height: 0; flex: 1; }
 .zoekvak { position: relative; margin: 0 2px 6px; }
@@ -32,9 +32,14 @@ main { padding: 16px 20px; min-width: 0; width: 100%; max-width: 1500px; margin:
 .head .grow, .regel .grow { flex: 1; min-width: 0; }
 .dossierpagina { display: flex; flex-direction: column; height: calc(100vh - 32px); height: calc(100dvh - 32px); }
 .dossierkop h1 { line-height: 1.25; overflow-wrap: anywhere; }
-.vakken { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vakken { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .vak { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 8px 12px 10px; }
 .vak.groot { flex: 1; }
+.vakken > [data-vak="notities"] { grid-row: span 2; }
+@media (min-width: 801px) and (max-width: 1100px) {
+  .vakken { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  .vakken > [data-vak="notities"] { grid-row: auto; grid-column: 1 / -1; }
+}
 .vak.los { display: block; }
 .vak > .head { margin-bottom: 4px; min-height: 30px; gap: 4px; }
 .vak > .head h2 { margin: 0; display: flex; align-items: center; gap: 8px; }

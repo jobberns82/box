@@ -8,7 +8,7 @@ Een dossierkast voor digitale dingen: notities, bestanden, foto's, gegevens en l
 
 ## Wat het kan
 
-- Categorieën met dossiers in de zijbalk; per dossier vier vakken (2x2) die je groot kunt maken.
+- Categorieën met dossiers in de zijbalk; per dossier vijf vakken (Notities, Bestanden, Afbeeldingen, Gegevens, Links) die je groot kunt maken.
 - Notities met titels, tekstopmaak, lijsten en checklists; ze worden vanzelf opgeslagen.
 - Bestanden en foto's (ook direct met de camera). Tekstbestanden zoals txt, json en yaml bewerk je in de app.
 - Gegevens met een kopieerknop, en links.
