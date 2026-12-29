@@ -7,7 +7,7 @@ const { send, readJson, fout } = require('./web');
 const maakAuth = require('./auth');
 const maakStore = require('./store');
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const PORT = parseInt(process.env.BOX_PORT, 10) || 8080;
 const DATA = process.env.BOX_DATA || '/data';
 const DOSSIERS = process.env.BOX_DOSSIERS || '/dossiers';
@@ -101,6 +101,7 @@ async function api(req, res, url) {
     if (m === 'DELETE') { await store.gooiDossier(b.c, b.d); return ok(); }
   }
   if (p === '/api/meta' && m === 'PUT') return ok(await store.bewaarMeta(b.c, b.d, b));
+  if (p === '/api/indeling' && m === 'PUT') return ok(await store.bewaarIndeling(b.c, b.d, b.tegels));
   if (p === '/api/notitie') {
     if (m === 'POST') return ok({ naam: await store.nieuweNotitie(b.c, b.d, b.naam) });
     if (m === 'PUT') return ok(await store.bewaarNotitie(b.c, b.d, b.n, b));

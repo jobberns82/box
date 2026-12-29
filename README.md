@@ -4,7 +4,7 @@ Een dossierkast voor digitale dingen: notities, bestanden, foto's, gegevens en l
 
 - **Image:** `ghcr.io/jobberns82/box:latest`
 - **Poort:** 5650 (compose in `deploy/docker-compose.yml`)
-- **Node zonder extra pakketten**, eigen stijl in amber, licht en donker, ook op de telefoon
+- **Node zonder extra pakketten**, eigen frisse stijl, licht en donker, ook op de telefoon
 
 ## Wat het kan
 

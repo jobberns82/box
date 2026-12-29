@@ -1,4 +1,4 @@
-/* Box: donkere zijbalk, notities als vellen, lijsten met kolomkoppen. Geen kaders in kaders. */
+/* Box: tegels die je zelf schaalt, notities als vellen, lijsten met kolomkoppen. Geen kaders in kaders. */
 .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
 .side { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 12px 8px; border-radius: 0; border-width: 0 1px 0 0; display: flex; flex-direction: column; gap: 2px; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; padding: 4px 8px 10px; }
@@ -27,12 +27,12 @@
 .side .foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 2px; }
 .side .onder { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 0; }
 
-/* de zijbalk is de donkere kant van de doos, in licht en donker */
-.side { --text: var(--zij-text); --soft: var(--zij-soft); --line: var(--zij-line); --field: rgba(255, 240, 210, .09); background: var(--zij); border: 0; box-shadow: none; color: var(--text); }
+/* zijbalk met eigen tinten */
+.side { --text: var(--zij-text); --soft: var(--zij-soft); --line: var(--zij-line); --field: var(--line); background: var(--zij); border-width: 0 1px 0 0; box-shadow: none; color: var(--text); }
 .side input::placeholder { color: var(--soft); }
 .side a.dossier.active, .side .vast.active { box-shadow: inset 3px 0 0 var(--accent); }
 .side a.dossier.active svg { color: var(--accent); }
-.side .segment button.active { background: rgba(255, 240, 210, .16); box-shadow: none; }
+.side .segment button.active { background: var(--paneel); }
 
 main { padding: 20px 26px; min-width: 0; width: 100%; max-width: 1560px; margin: 0 auto; }
 .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-height: 34px; }
@@ -41,8 +41,17 @@ main { padding: 20px 26px; min-width: 0; width: 100%; max-width: 1560px; margin:
 .dossierpagina:has(.vakken), .dossierpagina:has(> .vak:not(.editor)) { height: auto; }
 .dossierkop { margin-bottom: 18px; align-items: flex-end; }
 .dossierkop h1 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 30px; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
-.vakken { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 22px; align-items: start; }
-.zij { display: grid; gap: 14px; min-width: 0; }
+/* tegels: 12 kolommen, rijen van 40px; een tegel beslaat er zoveel als je hem trekt */
+.bord { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 40px; grid-auto-flow: row dense; gap: 14px; }
+.tegel { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.tegel > .inhoud { flex: 1; min-height: 0; overflow: auto; }
+.tegel > .head, .tegel > header { cursor: grab; user-select: none; -webkit-user-select: none; }
+.hoek { position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; cursor: nwse-resize; touch-action: none; opacity: 0; }
+.hoek::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 8px; height: 8px; border: solid var(--soft); border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+.tegel:hover > .hoek, .tegel.trekt > .hoek { opacity: 1; }
+@media (hover: none) { .hoek { opacity: .7; width: 30px; height: 30px; } }
+.tegel.trekt, .tegel.sleept { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tegel.sleept { opacity: .6; cursor: grabbing; }
 .vak { display: flex; flex-direction: column; min-width: 0; }
 .vak.glass { padding: 10px 14px 10px; }
 .vak.editor { min-height: 0; }
@@ -53,18 +62,18 @@ main { padding: 20px 26px; min-width: 0; width: 100%; max-width: 1560px; margin:
 .vak > .head h2.cut { display: block; }
 .vak.vellen > .head { margin-bottom: 8px; }
 .vak.vellen > .head h2 { font-size: 18px; }
-.vak.vellen > .head .icon { background: var(--accent); color: #221703; }
+.vak.vellen > .head .icon { background: var(--accent); color: var(--op-accent); }
 .vaktitel { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
 .vaktitel svg { width: 13px; height: 13px; color: var(--soft); }
 .aantal { font-weight: 400; }
 .leeg { padding: 8px 2px; margin: 0; }
 .vak.sleep { outline: 2px dashed var(--accent); outline-offset: -4px; }
 
-/* notities: vierkante vellen met een amberkleurige mapstrook */
+/* notities: vellen met een gekleurde strook */
 .bladen { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.blad { display: flex; flex-direction: column; aspect-ratio: 1; min-width: 0; overflow: hidden; cursor: pointer; background: var(--blad); border-radius: 14px; box-shadow: var(--shade); position: relative; transition: translate .15s; }
-.blad::before { content: ""; position: absolute; left: 18px; top: 0; width: 56px; height: 5px; border-radius: 0 0 6px 6px; background: var(--accent); }
-.blad:hover { translate: 0 -2px; }
+.bladen .blad { aspect-ratio: 1; }
+.blad { display: flex; flex-direction: column; min-width: 0; overflow: hidden; cursor: pointer; background: var(--blad); border: 1px solid var(--edge); border-radius: 14px; box-shadow: var(--shade); position: relative; }
+.blad::before { content: ""; position: absolute; left: 18px; top: 0; width: 56px; height: 4px; border-radius: 0 0 5px 5px; background: var(--accent); }
 .blad header { display: flex; align-items: center; gap: 6px; padding: 14px 10px 6px 18px; }
 .bladtitel { text-align: left; font-size: 16px; font-weight: 700; }
 .blad footer { display: flex; justify-content: space-between; gap: 8px; padding: 8px 18px 10px; border-top: 1px solid var(--line); }
@@ -92,7 +101,7 @@ button.grow.open .cut, .twee .cut { max-width: 100%; }
 .gegeven .naam { width: 34%; flex: none; overflow-wrap: anywhere; }
 .gegeven .waarde { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
 .waar { max-width: 35%; }
-.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; padding: 6px 0 6px; }
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 12px; padding: 6px 0 6px; }
 .fotos button { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--line); }
 .fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vak.groot .fotos { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; }
@@ -154,5 +163,12 @@ dialog .head { display: flex; }
   .datum, .waar { display: none; }
 }
 
-@media (max-width: 1100px) { .vakken { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 800px) { main { padding-left: 14px; padding-right: 14px; } .bladen { grid-template-columns: minmax(0, 1fr); } .blad { aspect-ratio: auto; max-height: 360px; } .dossierkop h1 { font-size: 24px; } }
+@media (max-width: 800px) {
+  main { padding-left: 14px; padding-right: 14px; }
+  .bord { display: flex; flex-direction: column; }
+  .blad { max-height: 360px; flex: none; }
+  .hoek { display: none; }
+  .tegel > .head, .tegel > header { cursor: default; }
+  .bladen { grid-template-columns: minmax(0, 1fr); }
+  .dossierkop h1 { font-size: 24px; }
+}

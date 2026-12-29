@@ -29,7 +29,7 @@ label.check { display: flex; align-items: center; gap: 7px; white-space: nowrap;
 
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
 .btn { padding: 6px 14px; border-radius: 9px; background: var(--field); border: 1px solid var(--line); white-space: nowrap; }
-.btn.primary { background: var(--accent); border-color: transparent; color: #221703; font-weight: 650; }
+.btn.primary { background: var(--accent); border-color: transparent; color: var(--op-accent); font-weight: 650; }
 .btn.danger { background: var(--red); border-color: transparent; color: #fff; font-weight: 600; }
 .btn:disabled { opacity: .45; cursor: default; }
 .icon { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 8px; flex: none; }

@@ -1,6 +1,7 @@
-// Een dossier: links de notities als leesbare vellen, rechts de andere onderdelen. Klik je ergens op, dan vult dat vak het hele scherm.
+// Een dossier: tegels die je zelf schaalt en versleept. Notities staan er als leesbare vellen tussen. Klik je ergens op, dan vult dat vak het hele scherm.
 import { h, icon, api, iconButton, toast, attempt, formDialog, confirmDialog, menu, meer, kopieer, bytes, datum, vraagstring } from "./core.js";
 import { notitiePagina, schoon } from "./notitie.js";
+import { tegelbord } from "./tegels.js";
 import { bestandPagina, bron, download } from "./bestand.js";
 
 export async function dossierPagina(page, ctx) {
@@ -113,10 +114,23 @@ export async function dossierPagina(page, ctx) {
     return el;
   }
 
+  // ---------- indeling ----------
+  const bewaarIndeling = (tegels) => attempt(async () => {
+    const r = await api("PUT", "/api/indeling", { c, d, tegels });
+    data.indeling = tegels; data.versie = r.versie;
+  });
+  const bord = () => {
+    const vellen = data.notities.map((n) => ({ id: `n:${n.naam}`, el: notitieVel(n), w: 4, h: 7 }));
+    const rest = [["gegevens", 4, 5], ["afbeeldingen", 4, 5], ["bestanden", 4, 5], ["links", 4, 4]].map(([id, w, hoog]) => ({ id, el: paneel(id, false), w, h: hoog }));
+    return tegelbord([...vellen, ...rest], data.metaFout ? [] : data.indeling, bewaarIndeling);
+  };
+
   // ---------- kop van het dossier ----------
   const kop = h("div", { class: "head dossierkop" },
     h("div", { class: "grow" }, h("div", { class: "small soft" }, c), h("h1", {}, d)),
+    h("button", { type: "button", class: "btn primary", title: "Nieuwe notitie", onclick: nieuweNotitie }, "Nieuwe notitie"),
     meer([
+      ["back", "Standaardindeling", () => attempt(async () => { await bewaarIndeling([]); opnieuw(); })],
       ["edit", "Naam of categorie wijzigen", () => ctx.wijzigDossier(c, d)],
       ["trash", "Dossier verwijderen", () => ctx.verwijderDossier(c, d)],
     ]));
@@ -140,6 +154,6 @@ export async function dossierPagina(page, ctx) {
     }, b);
   }
   if (VAKKEN[vak]) page.append(kop, paneel(vak, true));
-  else page.append(kop, h("div", { class: "vakken" }, paneel("notities", false), h("div", { class: "zij" }, ["gegevens", "afbeeldingen", "bestanden", "links"].map((id) => paneel(id, false)))));
+  else page.append(kop, bord());
   return null;
 }

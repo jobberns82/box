@@ -146,15 +146,15 @@ module.exports = function maakStore(WORTEL) {
   async function leesMeta(dir) {
     const p = path.join(dir, META);
     const s = await stat(p);
-    if (!s) return { gegevens: [], links: [], versie: 0 };
+    if (!s) return { gegevens: [], links: [], indeling: [], versie: 0 };
     let o; try { o = JSON.parse(await fsp.readFile(p, 'utf8')); } catch (e) { throw fout(500, 'box.json van dit dossier is beschadigd. Herstel of verwijder het bestand.'); }
-    return { gegevens: Array.isArray(o.gegevens) ? o.gegevens : [], links: Array.isArray(o.links) ? o.links : [], versie: Math.floor(s.mtimeMs) };
+    return { gegevens: Array.isArray(o.gegevens) ? o.gegevens : [], links: Array.isArray(o.links) ? o.links : [], indeling: Array.isArray(o.indeling) ? o.indeling : [], versie: Math.floor(s.mtimeMs) };
   }
   async function dossier(c, d) {
     const dir = await map(dosPad(c, d), 'Het dossier');
     const bestanden = (await bestandenIn(dir)).sort((a, b) => sorteer(a.pad, b.pad));
     let meta, metaFout = '';
-    try { meta = await leesMeta(dir); } catch (e) { if (e.code !== 500) throw e; meta = { gegevens: [], links: [], versie: 0 }; metaFout = e.message; }
+    try { meta = await leesMeta(dir); } catch (e) { if (e.code !== 500) throw e; meta = { gegevens: [], links: [], indeling: [], versie: 0 }; metaFout = e.message; }
     return { notities: await notitiesIn(dir), bestanden, ...meta, metaFout };
   }
   async function bewaarMeta(c, d, b) {
@@ -166,9 +166,21 @@ module.exports = function maakStore(WORTEL) {
     const uit = {
       gegevens: rij(b.gegevens).map((g) => ({ naam: str(g.naam, 100).trim(), waarde: str(g.waarde, 5000) })).filter((g) => g.naam || g.waarde),
       links: rij(b.links).map((l) => ({ titel: str(l.titel, 200).trim(), url: str(l.url, 2000).trim() })).filter((l) => /^(https?|mailto|ftp|smb):/i.test(l.url)),
+      indeling: huidig.indeling,
     };
     const versie = await schrijf(p, JSON.stringify(uit, null, 2) + '\n');
     return { ...uit, versie };
+  }
+
+  // grootte en volgorde van de tegels; raakt gegevens en links niet aan
+  async function bewaarIndeling(c, d, tegels) {
+    const dir = await map(dosPad(c, d), 'Het dossier');
+    const p = path.join(dir, META);
+    const { versie: _, ...huidig } = await leesMeta(dir);
+    const maat = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v)) || min));
+    const indeling = (Array.isArray(tegels) ? tegels : []).filter((t) => t && typeof t.id === 'string').slice(0, 600)
+      .map((t) => ({ id: str(t.id, 200), w: maat(t.w, 2, 12), h: maat(t.h, 3, 24) }));
+    return { versie: await schrijf(p, JSON.stringify({ ...huidig, indeling }, null, 2) + '\n') };
   }
 
   // ---------- notities ----------
@@ -197,6 +209,12 @@ module.exports = function maakStore(WORTEL) {
       nu = naam(b.naam);
       const q = notPad(c, d, nu);
       await verplaats(p, q); p = q;
+      const dir = pad(deel(c), deel(d));
+      try {
+        const { versie, ...meta } = await leesMeta(dir);
+        const t = meta.indeling.find((x) => x.id === 'n:' + n);
+        if (t) { t.id = 'n:' + nu; await schrijf(path.join(dir, META), JSON.stringify(meta, null, 2) + '\n'); }
+      } catch (e) { if (e.code !== 500) throw e; }
     }
     const gewijzigd = typeof b.html === 'string' ? await schrijf(p, KOP + b.html) : Math.floor((await fsp.stat(p)).mtimeMs);
     return { naam: nu, gewijzigd };
@@ -328,5 +346,5 @@ module.exports = function maakStore(WORTEL) {
     return uit;
   }
 
-  return { boom, nieuweCategorie, hernoemCategorie, nieuwDossier, verplaatsDossier, dossier, bewaarMeta, leesNotitie, nieuweNotitie, bewaarNotitie, bestand, upload, leesTekst, bewaarTekst, nieuwTekst, hernoemBestand, gooiCategorie, gooiDossier, gooiNotitie, gooiBestand, prullenbak, herstel, wis, leeg, ruimOp, zoek };
+  return { boom, nieuweCategorie, hernoemCategorie, nieuwDossier, verplaatsDossier, dossier, bewaarMeta, bewaarIndeling, leesNotitie, nieuweNotitie, bewaarNotitie, bestand, upload, leesTekst, bewaarTekst, nieuwTekst, hernoemBestand, gooiCategorie, gooiDossier, gooiNotitie, gooiBestand, prullenbak, herstel, wis, leeg, ruimOp, zoek };
 };

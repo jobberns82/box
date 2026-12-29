@@ -1,18 +1,18 @@
-/* Box: eigen stijl. Karton en amber, zoals de kubus uit het logo. */
+/* Box: eigen stijl, fris en licht. */
 :root {
-  --text: #211c15; --soft: #756b5d; --line: rgba(60, 44, 20, .11); --accent: #e3941c; --inkt: #95580a;
-  --base: #edebe6; --paneel: #fbfaf8; --blad: #fffefc; --edge: rgba(60, 44, 20, .09); --field: #fff; --menu: #fffdf9;
-  --shade: 0 1px 2px rgba(60, 40, 10, .07), 0 10px 26px -12px rgba(60, 40, 10, .22);
-  --zij: #2a2319; --zij-text: #f4ede0; --zij-soft: #b0a28b; --zij-line: rgba(255, 240, 210, .11);
-  --red: #c4343f; --amber: #95580a; --green: #2f8a57;
+  --text: #132033; --soft: #5b6b82; --line: rgba(19, 40, 70, .1); --accent: #1a73f0; --inkt: #1262d6; --op-accent: #fff;
+  --base: #f3f6fb; --paneel: #fff; --blad: #fff; --edge: rgba(19, 40, 70, .09); --field: #fff; --menu: #fff;
+  --shade: 0 1px 2px rgba(20, 40, 80, .06), 0 10px 26px -14px rgba(20, 40, 80, .2);
+  --zij: #fff; --zij-text: #132033; --zij-soft: #5b6b82; --zij-line: rgba(19, 40, 70, .09);
+  --red: #d63546; --amber: #a86a00; --green: #128a5b;
   color-scheme: light;
 }
 [data-theme="donker"] {
-  --text: #f0eadf; --soft: #a89d8b; --line: rgba(255, 238, 205, .1); --accent: #f2a830; --inkt: #f6bd5c;
-  --base: #15120d; --paneel: #1e1a14; --blad: #262118; --edge: rgba(255, 238, 205, .08); --field: #13100b; --menu: #2a241b;
-  --shade: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px -14px rgba(0, 0, 0, .7);
-  --zij: #0f0d09; --zij-text: #f0eadf; --zij-soft: #998d79; --zij-line: rgba(255, 238, 205, .09);
-  --red: #ff6b78; --amber: #f0b44c; --green: #5fc98c;
+  --text: #e8eef8; --soft: #93a3bb; --line: rgba(200, 220, 255, .1); --accent: #4d9bff; --inkt: #7ab5ff; --op-accent: #06152b;
+  --base: #0d121a; --paneel: #161d28; --blad: #1a2230; --edge: rgba(200, 220, 255, .08); --field: #0f151f; --menu: #1d2634;
+  --shade: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px -16px rgba(0, 0, 0, .7);
+  --zij: #121822; --zij-text: #e8eef8; --zij-soft: #93a3bb; --zij-line: rgba(200, 220, 255, .08);
+  --red: #ff6b78; --amber: #f0b44c; --green: #4fd39a;
   color-scheme: dark;
 }
 .backdrop { position: fixed; inset: 0; z-index: -1; background: var(--base); }
