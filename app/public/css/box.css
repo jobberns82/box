@@ -1,4 +1,4 @@
-/* Box: zijbalk, vakken (2x2), regels en editors. Kaders alleen om een vak, binnenin dunne lijnen. */
+/* Box: donkere zijbalk, notities als vellen, lijsten met kolomkoppen. Geen kaders in kaders. */
 .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
 .side { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 12px 8px; border-radius: 0; border-width: 0 1px 0 0; display: flex; flex-direction: column; gap: 2px; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; padding: 4px 8px 10px; }
@@ -27,33 +27,61 @@
 .side .foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 2px; }
 .side .onder { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 0; }
 
-main { padding: 16px 20px; min-width: 0; width: 100%; max-width: 1500px; margin: 0 auto; }
+/* de zijbalk is de donkere kant van de doos, in licht en donker */
+.side { --text: var(--zij-text); --soft: var(--zij-soft); --line: var(--zij-line); --field: rgba(255, 240, 210, .09); background: var(--zij); border: 0; box-shadow: none; color: var(--text); }
+.side input::placeholder { color: var(--soft); }
+.side a.dossier.active, .side .vast.active { box-shadow: inset 3px 0 0 var(--accent); }
+.side a.dossier.active svg { color: var(--accent); }
+.side .segment button.active { background: rgba(255, 240, 210, .16); box-shadow: none; }
+
+main { padding: 20px 26px; min-width: 0; width: 100%; max-width: 1560px; margin: 0 auto; }
 .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-height: 34px; }
-.head .grow, .regel .grow { flex: 1; min-width: 0; }
-.dossierpagina { display: flex; flex-direction: column; height: calc(100vh - 32px); height: calc(100dvh - 32px); }
-.dossierkop h1 { line-height: 1.25; overflow-wrap: anywhere; }
-.vakken { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.vak { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 8px 12px 10px; }
+.head .grow, .regel .grow, .blad .grow { flex: 1; min-width: 0; }
+.dossierpagina { display: flex; flex-direction: column; height: calc(100vh - 40px); height: calc(100dvh - 40px); }
+.dossierpagina:has(.vakken), .dossierpagina:has(> .vak:not(.editor)) { height: auto; }
+.dossierkop { margin-bottom: 18px; align-items: flex-end; }
+.dossierkop h1 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 30px; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.vakken { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 22px; align-items: start; }
+.zij { display: grid; gap: 14px; min-width: 0; }
+.vak { display: flex; flex-direction: column; min-width: 0; }
+.vak.glass { padding: 10px 14px 10px; }
+.vak.editor { min-height: 0; }
 .vak.groot { flex: 1; }
-.vakken > [data-vak="notities"] { grid-row: span 2; }
-@media (min-width: 801px) and (max-width: 1100px) {
-  .vakken { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
-  .vakken > [data-vak="notities"] { grid-row: auto; grid-column: 1 / -1; }
-}
 .vak.los { display: block; }
 .vak > .head { margin-bottom: 4px; min-height: 30px; gap: 4px; }
-.vak > .head h2 { margin: 0; display: flex; align-items: center; gap: 8px; }
+.vak > .head h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .vak > .head h2.cut { display: block; }
-.vaktitel { display: inline-flex; align-items: center; gap: 3px; font-weight: 650; }
+.vak.vellen > .head { margin-bottom: 8px; }
+.vak.vellen > .head h2 { font-size: 18px; }
+.vak.vellen > .head .icon { background: var(--accent); color: #221703; }
+.vaktitel { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
 .vaktitel svg { width: 13px; height: 13px; color: var(--soft); }
 .aantal { font-weight: 400; }
-.inhoud { flex: 1; min-height: 0; overflow: auto; }
 .leeg { padding: 8px 2px; margin: 0; }
 .vak.sleep { outline: 2px dashed var(--accent); outline-offset: -4px; }
 
-.regel { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 0; }
-.regel + .regel, .fotos + .regel { border-top: 1px solid var(--line); }
-.regel > svg { width: 16px; height: 16px; flex: none; color: var(--soft); }
+/* notities: vierkante vellen met een amberkleurige mapstrook */
+.bladen { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.blad { display: flex; flex-direction: column; aspect-ratio: 1; min-width: 0; overflow: hidden; cursor: pointer; background: var(--blad); border-radius: 14px; box-shadow: var(--shade); position: relative; transition: translate .15s; }
+.blad::before { content: ""; position: absolute; left: 18px; top: 0; width: 56px; height: 5px; border-radius: 0 0 6px 6px; background: var(--accent); }
+.blad:hover { translate: 0 -2px; }
+.blad header { display: flex; align-items: center; gap: 6px; padding: 14px 10px 6px 18px; }
+.bladtitel { text-align: left; font-size: 16px; font-weight: 700; }
+.blad footer { display: flex; justify-content: space-between; gap: 8px; padding: 8px 18px 10px; border-top: 1px solid var(--line); }
+.vel.voorbeeld { flex: 1; min-height: 0; overflow: auto; padding: 0 18px 10px; font-size: 14px; line-height: 1.55; }
+.vel.voorbeeld h2 { font-size: 17px; }
+.vel.voorbeeld h3 { font-size: 15px; }
+
+/* lijsten met kolomkoppen, zoals in Files */
+.lijstkop { display: flex; gap: 8px; padding: 6px 6px 5px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.lijstkop.gegeven span:first-child { width: 34%; flex: none; }
+.lijstkop.bestand { padding-left: 30px; }
+.lijstkop.bestand span:first-child { flex: 1; }
+.lijstkop.bestand span:last-child { margin-right: 38px; }
+.regel { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 6px; border-radius: 8px; }
+.regel:hover { background: var(--line); }
+.lijstkop + .regel { margin-top: 2px; }
+.regel > svg { width: 16px; height: 16px; flex: none; color: var(--inkt); }
 .regel .icon { color: var(--soft); }
 .regel.sub { padding-left: 16px; }
 .regel .open { text-align: left; }
@@ -62,12 +90,12 @@ button.grow.open:not(.cut), .twee { display: flex; flex-direction: column; min-w
 button.grow.open .cut, .twee .cut { max-width: 100%; }
 .datum { white-space: nowrap; }
 .gegeven .naam { width: 34%; flex: none; overflow-wrap: anywhere; }
-.gegeven .waarde { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; white-space: pre-wrap; }
+.gegeven .waarde { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
 .waar { max-width: 35%; }
-.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; padding: 6px 0 10px; }
-.fotos button { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--line); }
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; padding: 6px 0 6px; }
+.fotos button { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--line); }
 .fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vak.groot .fotos { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.vak.groot .fotos { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; }
 
 /* notitie en bestand */
 .editor .head h2 { margin: 0; }
@@ -120,10 +148,11 @@ dialog .head { display: flex; }
   .side a.dossier, .side .vast { padding-top: 9px; padding-bottom: 9px; }
   main { padding: 10px 10px calc(30px + env(safe-area-inset-bottom)); }
   .dossierpagina { height: auto; }
-  .vakken { display: flex; flex-direction: column; }
-  .vak .inhoud { overflow: visible; }
   .vak.editor { height: calc(100dvh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   .editor .head { flex-wrap: wrap; }
   .gegeven .naam { width: 30%; }
   .datum, .waar { display: none; }
 }
+
+@media (max-width: 1100px) { .vakken { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) { main { padding-left: 14px; padding-right: 14px; } .bladen { grid-template-columns: minmax(0, 1fr); } .blad { aspect-ratio: auto; max-height: 360px; } .dossierkop h1 { font-size: 24px; } }

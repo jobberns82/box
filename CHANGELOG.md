@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (29 december 2026)
+
+- Eigen stijl in amber, met een donkere zijbalk.
+- Notities staan als vierkante vellen in beeld, met de inhoud direct leesbaar.
+- Gegevens en bestanden hebben kolomkoppen.
+
 ## 1.1.1 (28 december 2026)
 
 - Meer ruimte tussen de afbeeldingen.

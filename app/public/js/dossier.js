@@ -1,6 +1,6 @@
-// Een dossier: vijf vakken (notities hoog links, daarnaast 2x2). Klik je ergens op, dan vult dat vak het hele scherm.
+// Een dossier: links de notities als leesbare vellen, rechts de andere onderdelen. Klik je ergens op, dan vult dat vak het hele scherm.
 import { h, icon, api, iconButton, toast, attempt, formDialog, confirmDialog, menu, meer, kopieer, bytes, datum, vraagstring } from "./core.js";
-import { notitiePagina } from "./notitie.js";
+import { notitiePagina, schoon } from "./notitie.js";
 import { bestandPagina, bron, download } from "./bestand.js";
 
 export async function dossierPagina(page, ctx) {
@@ -37,10 +37,11 @@ export async function dossierPagina(page, ctx) {
     i > 0 && ["back", "Omhoog", () => attempt(() => bewaarMeta((m) => schuif(m[soort], i, -1)))],
     ["trash", "Verwijderen", () => confirmDialog("Verwijderen", "Deze regel verwijderen? Dit kan niet worden teruggedraaid.", "Verwijderen", () => bewaarMeta((m) => m[soort].splice(i, 1)))],
   ]);
-  const gegevensRijen = () => data.gegevens.map((g, i) => h("div", { class: "regel gegeven" },
+  const koppen = (soort, ...namen) => h("div", { class: `lijstkop ${soort}` }, namen.map((n) => h("span", {}, n)));
+  const gegevensRijen = () => [koppen("gegeven", "Naam", "Waarde"), data.gegevens.map((g, i) => h("div", { class: "regel gegeven" },
     h("span", { class: "naam soft", title: g.naam }, g.naam),
     h("button", { type: "button", class: "waarde", title: "Kopiëren", onclick: () => kopieer(g.waarde) }, g.waarde),
-    iconButton("copy", "Kopiëren", () => kopieer(g.waarde)), rijMenu("gegevens", i, gegevenDialoog)));
+    iconButton("copy", "Kopiëren", () => kopieer(g.waarde)), rijMenu("gegevens", i, gegevenDialoog)))];
   const host = (u) => { try { return new URL(u).host || u; } catch (e) { return u; } };
   const linkRijen = () => data.links.map((l, i) => h("div", { class: "regel" },
     icon("link"),
@@ -51,12 +52,17 @@ export async function dossierPagina(page, ctx) {
   // ---------- notities ----------
   const nieuweNotitie = () => attempt(async () => { const r = await api("POST", "/api/notitie", { c, d }); ga("n", r.naam); });
   const notitieWeg = (n, vooraf, na) => confirmDialog("Notitie verwijderen", `"${n}" gaat naar de prullenbak.`, "Verwijderen", async () => { await vooraf?.(); await api("DELETE", "/api/notitie", { c, d, n }); na(); });
-  const notitieRij = (n) => h("div", { class: "regel" },
-    h("button", { type: "button", class: "grow open", onclick: () => ga("n", n.naam) },
-      h("span", { class: "cut titelregel" }, n.naam), h("span", { class: "cut soft small" }, n.kort)),
-    n.taken ? h("span", { class: "small soft" }, `${n.klaar}/${n.taken}`) : null,
-    h("span", { class: "small soft datum" }, datum(n.gewijzigd)),
-    meer([["edit", "Openen", () => ga("n", n.naam)], ["trash", "Verwijderen", () => notitieWeg(n.naam, null, opnieuw)]]));
+  // een notitie als vel: de inhoud staat er meteen, klikken opent hem
+  const notitieVel = (n) => {
+    const tekst = h("div", { class: "vel voorbeeld" });
+    tekst.innerHTML = schoon(n.html);
+    return h("article", { class: "blad", onclick: (e) => { if (e.target.closest(".meerknop, .menu")) return; e.preventDefault(); ga("n", n.naam); } },
+      h("header", {},
+        h("button", { type: "button", class: "grow cut bladtitel", title: n.naam }, n.naam),
+        h("span", { class: "meerknop" }, meer([["edit", "Openen", () => ga("n", n.naam)], ["trash", "Verwijderen", () => notitieWeg(n.naam, null, opnieuw)]]))),
+      tekst,
+      h("footer", { class: "small soft" }, h("span", {}, datum(n.gewijzigd)), n.taken ? h("span", {}, `${n.klaar} van ${n.taken} klaar`) : null));
+  };
 
   // ---------- bestanden ----------
   const bestandMenuItems = (b, na) => [
@@ -77,15 +83,15 @@ export async function dossierPagina(page, ctx) {
   ];
   const fotos = data.bestanden.filter((b) => b.soort === "afbeelding");
   const rest = data.bestanden.filter((b) => b.soort !== "afbeelding");
-  const bestandRijen = () => rest.map((b) => h("div", { class: "regel" }, icon("file"),
+  const bestandRijen = () => [koppen("bestand", "Naam", "Grootte"), rest.map((b) => h("div", { class: "regel bestand" }, icon("file"),
     h("button", { type: "button", class: "grow cut open", title: b.pad, onclick: () => ga("f", b.pad) }, b.pad),
-    h("span", { class: "small soft" }, bytes(b.grootte)), meer(bestandMenuItems(b, opnieuw))));
+    h("span", { class: "small soft" }, bytes(b.grootte)), meer(bestandMenuItems(b, opnieuw))))];
   const fotoTegels = () => h("div", { class: "fotos" }, fotos.map((b) => h("button", { type: "button", title: b.pad, onclick: () => ga("f", b.pad), oncontextmenu: (e) => { e.preventDefault(); menu(e.currentTarget, bestandMenuItems(b, opnieuw), { x: e.clientX, y: e.clientY }); } },
     h("img", { src: bron(c, d, b.pad), alt: b.pad, loading: "lazy" }))));
 
   // ---------- de vakken ----------
   const VAKKEN = {
-    notities: { titel: "Notities", n: data.notities.length, knoppen: () => [iconButton("plus", "Nieuwe notitie", nieuweNotitie)], inhoud: () => data.notities.map(notitieRij), leeg: "Nog geen notities." },
+    notities: { titel: "Notities", n: data.notities.length, knoppen: () => [iconButton("plus", "Nieuwe notitie", nieuweNotitie)], inhoud: () => h("div", { class: "bladen" }, data.notities.map(notitieVel)), leeg: "Nog geen notities." },
     bestanden: { titel: "Bestanden", n: rest.length, knoppen: bestandKnoppen, inhoud: bestandRijen, leeg: "Sleep bestanden hierheen of gebruik de plus." },
     afbeeldingen: { titel: "Afbeeldingen", n: fotos.length, knoppen: fotoKnoppen, inhoud: fotoTegels, leeg: "Sleep afbeeldingen hierheen of gebruik de plus." },
     gegevens: { titel: "Gegevens", n: data.gegevens.length, knoppen: () => [iconButton("plus", "Nieuw gegeven", () => gegevenDialoog())], inhoud: gegevensRijen, leeg: "Nog geen gegevens." },
@@ -93,7 +99,7 @@ export async function dossierPagina(page, ctx) {
   };
   function paneel(id, groot) {
     const v = VAKKEN[id];
-    const el = h("div", { class: `vak glass ${groot ? "groot" : ""}`, "data-vak": id },
+    const el = h("section", { class: `vak ${id === "notities" ? "vellen" : "glass"} ${groot ? "groot" : ""}`, "data-vak": id },
       h("div", { class: "head" },
         groot ? iconButton("back", "Terug", () => ga()) : null,
         h("h2", { class: "grow" }, groot ? v.titel : h("button", { type: "button", class: "vaktitel", title: "Groot tonen", onclick: () => ga(id) }, v.titel, icon("chevron")), h("span", { class: "soft small aantal" }, v.n || "")),
@@ -134,6 +140,6 @@ export async function dossierPagina(page, ctx) {
     }, b);
   }
   if (VAKKEN[vak]) page.append(kop, paneel(vak, true));
-  else page.append(kop, h("div", { class: "vakken" }, Object.keys(VAKKEN).map((id) => paneel(id, false))));
+  else page.append(kop, h("div", { class: "vakken" }, paneel("notities", false), h("div", { class: "zij" }, ["gegevens", "afbeeldingen", "bestanden", "links"].map((id) => paneel(id, false)))));
   return null;
 }

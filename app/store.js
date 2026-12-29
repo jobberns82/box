@@ -139,7 +139,7 @@ module.exports = function maakStore(WORTEL) {
       if (!s) continue;
       const h = s.size <= TEKST_MAX ? await fsp.readFile(p, 'utf8') : '';
       const taken = (h.match(/<ul class="taken">[\s\S]*?<\/ul>/g) || []).join('').match(/<li[^>]*>/g) || [];
-      uit.push({ naam: e.name.slice(0, -5), gewijzigd: Math.floor(s.mtimeMs), kort: platte(h).slice(0, 100), taken: taken.length, klaar: taken.filter((t) => t.includes('data-klaar')).length });
+      uit.push({ naam: e.name.slice(0, -5), gewijzigd: Math.floor(s.mtimeMs), kort: platte(h).slice(0, 100), html: h, taken: taken.length, klaar: taken.filter((t) => t.includes('data-klaar')).length });
     }
     return uit.sort((a, b) => b.gewijzigd - a.gewijzigd);
   }
