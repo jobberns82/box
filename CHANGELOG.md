@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (29 december 2026)
+
+- Het amberkleurige logo is terug.
+
 ## 1.3.0 (29 december 2026)
 
 - Elke tegel en notitie kun je aan de hoek groter of kleiner trekken en aan de titel verslepen.
